@@ -14,7 +14,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  int selectedDay = 20;
+  int selectedDay =  DateTime.now().day;
 
   List<SlotModel> currentSlots = [];
 
