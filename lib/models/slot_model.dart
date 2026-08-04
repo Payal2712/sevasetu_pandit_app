@@ -4,16 +4,35 @@ enum SlotStatus {
   booked,
 }
 
+
+
 class SlotModel {
-  final String time;
+  final String id;
+  final DateTime date;
+  final String startTime;
+  final String endTime;
   final SlotStatus status;
-  final String? customerName;
-  final String? pujaName;
 
   const SlotModel({
-    required this.time,
+    required this.id,
+    required this.date,
+    required this.startTime,
+    required this.endTime,
     required this.status,
-    this.customerName,
-    this.pujaName,
   });
+
+  factory SlotModel.fromJson(Map<String, dynamic> json) {
+    return SlotModel(
+      id: json['id'],
+      date: DateTime.parse(json['date']),
+      startTime: json['startTime'],
+      endTime: json['endTime'],
+      status: switch (json['status']) {
+        'OPEN' => SlotStatus.available,
+        'BOOKED_PLATFORM' => SlotStatus.booked,
+        'BLOCKED_SELF' => SlotStatus.offline,
+        _ => SlotStatus.available,
+      },
+    );
+  }
 }
