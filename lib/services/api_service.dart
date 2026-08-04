@@ -86,13 +86,11 @@ class ApiService {
     );
 
     if (response.statusCode == 200) {
-      final List<dynamic> jsonData = jsonDecode(response.body);
-
-      final List<SlotModel> slots = jsonData
-      .map((e) => SlotModel.fromJson(e as Map<String, dynamic>))
+      final Map<String, dynamic> json = jsonDecode(response.body);
+      final List<dynamic> jsonData = json["slots"];
+      return jsonData
+      .map((e) => SlotModel.fromJson(e))
       .toList();
-
-      return slots;
     }
 
     throw Exception(
@@ -116,7 +114,7 @@ class ApiService {
       "Content-Type": "application/json",
     },
     body: jsonEncode({
-      "slotId": slotId,
+      "id": slotId,
       "reason": reason,
     }),
   );
@@ -143,7 +141,7 @@ class ApiService {
       "Content-Type": "application/json",
     },
     body: jsonEncode({
-      "slotId": slotId,
+      "id": slotId,
     }),
   );
   

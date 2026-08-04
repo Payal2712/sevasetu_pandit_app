@@ -80,7 +80,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
 
         currentSlots[index] = SlotModel(
-          time: slot.time,
+          id: slot.id,
+          date: slot.date,
+          endTime: slot.endTime,
+          startTime: slot.startTime,
           status: SlotStatus.offline,
         );
 

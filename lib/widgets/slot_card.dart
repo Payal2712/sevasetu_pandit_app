@@ -53,7 +53,7 @@ class SlotCard extends StatelessWidget {
                   children: [
 
                     Text(
-                      slot.time,
+                      slot.startTime,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -66,25 +66,7 @@ class SlotCard extends StatelessWidget {
                       status: slot.status,
                     ),
 
-                    if (slot.status == SlotStatus.booked) ...[
-                      const SizedBox(height: 12),
-
-                      Text(
-                        slot.customerName ?? "",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      Text(
-                        slot.pujaName ?? "",
-                        style: const TextStyle(
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
+                    
                   ],
                 ),
               ),
