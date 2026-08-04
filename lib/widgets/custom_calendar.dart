@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import '../models/slot_model.dart';
 
-import '../data/calendar_data.dart';
 import 'calendar_day.dart';
 
 class CustomCalendar extends StatefulWidget {
   final Function(DateTime) onDaySelected;
+  final List<SlotModel> monthSlots;
 
   const CustomCalendar({
     super.key,
     required this.onDaySelected,
+    required this.monthSlots,
   });
 
   @override
@@ -143,9 +145,10 @@ GridView.builder(
     int day = index - firstWeekday + 1;
 
     return CalendarDay(
-      day: day,
-      selected: selectedDay == day,
-      onTap: () {
+  day: day,
+  selected: selectedDay == day,
+  monthSlots: widget.monthSlots,
+  onTap: () {
         setState(() {
           selectedDay = day;
         });

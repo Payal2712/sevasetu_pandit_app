@@ -21,7 +21,7 @@ class SlotCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
 
       onTap: () async {
-        if (slot.status != SlotStatus.available) return;
+        if (slot.status != SlotStatus.open) return;
 
         final result = await showModalBottomSheet<String>(
           context: context,
@@ -44,16 +44,13 @@ class SlotCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
-                      slot.startTime,
+                      "${slot.startTime} - ${slot.endTime}",
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -66,17 +63,26 @@ class SlotCard extends StatelessWidget {
                       status: slot.status,
                     ),
 
-                    
+                    if (slot.status == SlotStatus.blockedSelf &&
+                        slot.blockReason != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        slot.blockReason!,
+                        style: const TextStyle(
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
 
-              if (slot.status == SlotStatus.booked)
+              if (slot.status == SlotStatus.bookedPlatform)
                 const Icon(
                   Icons.lock,
                   color: Colors.blue,
                 )
-              else if (slot.status == SlotStatus.offline)
+              else if (slot.status == SlotStatus.blockedSelf)
                 const Icon(
                   Icons.block,
                   color: Colors.orange,

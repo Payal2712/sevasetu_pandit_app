@@ -16,19 +16,19 @@ class StatusChip extends StatelessWidget {
     IconData icon;
 
     switch (status) {
-      case SlotStatus.available:
+      case SlotStatus.open:
         color = Colors.green;
-        text = "Available";
+        text = "Open";
         icon = Icons.check_circle;
         break;
 
-      case SlotStatus.offline:
+      case SlotStatus.blockedSelf:
         color = Colors.orange;
-        text = "Offline";
+        text = "Blocked";
         icon = Icons.block;
         break;
 
-      case SlotStatus.booked:
+      case SlotStatus.bookedPlatform:
         color = Colors.blue;
         text = "Booked";
         icon = Icons.lock;
@@ -41,7 +41,7 @@ class StatusChip extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(.15),
+        color: color.withOpacity(0.15),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
