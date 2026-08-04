@@ -1,37 +1,34 @@
 import 'package:flutter/material.dart';
-import '../data/calendar_data.dart';
+import '../models/slot_model.dart';
 import '../theme/app_colors.dart';
 
 class CalendarDay extends StatelessWidget {
   final int day;
   final bool selected;
+  final List<SlotModel> monthSlots;
   final VoidCallback onTap;
 
   const CalendarDay({
     super.key,
     required this.day,
     required this.selected,
+    required this.monthSlots,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    DayStatus status = dayStatus[day] ?? DayStatus.available;
+    Color boxColor = AppColors.available;
 
-    Color boxColor;
+    final daySlots =
+        monthSlots.where((slot) => slot.date.day == day).toList();
 
-    switch (status) {
-      case DayStatus.available:
-        boxColor = AppColors.available;
-        break;
-
-      case DayStatus.booked:
-        boxColor = AppColors.booked;
-        break;
-
-      case DayStatus.offline:
-        boxColor = AppColors.offline;
-        break;
+    if (daySlots.any((slot) => slot.status == SlotStatus.bookedPlatform)) {
+      boxColor = AppColors.booked;
+    } else if (daySlots.any((slot) => slot.status == SlotStatus.blockedSelf)) {
+      boxColor = AppColors.offline;
+    } else {
+      boxColor = AppColors.available;
     }
 
     return GestureDetector(
