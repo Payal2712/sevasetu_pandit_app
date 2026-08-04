@@ -4,6 +4,8 @@ enum SlotStatus {
   bookedPlatform,
 }
 
+
+
 class SlotModel {
   final String id;
   final DateTime date;

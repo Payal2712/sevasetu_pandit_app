@@ -78,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   bottom: 35,
                 ),
                 decoration: const BoxDecoration(
-                  color: Color(0xffF57C00),
+                  color:Color(0xFFE89A4A),
                   borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(40),
                     bottomRight: Radius.circular(40),
@@ -88,10 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const CircleAvatar(
                       radius: 38,
-                      backgroundColor: Colors.white,
+                      backgroundColor: Color(0xFFFAF9F6),
                       child: Icon(
                         Icons.temple_hindu,
-                        color: Colors.orange,
+                        color: Color(0xFFE89A4A),
                         size: 45,
                       ),
                     ),
@@ -167,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 58,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
+                          backgroundColor: Color(0xFF6BAF92),
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(14),

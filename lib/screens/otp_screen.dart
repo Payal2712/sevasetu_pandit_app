@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sevasetu_pandit_app/services/secure_storage_service.dart';
 
 import '../services/api_service.dart';
 import 'dashboard_screen.dart';
@@ -46,6 +47,9 @@ class _OtpScreenState extends State<OtpScreen> {
 
     if (response["statusCode"] == 200 ||
         response["statusCode"] == 201) {
+          final securestorage = SecureStorageService();
+          final token = await response["body"]["data"]["token"] as String;
+          await securestorage.saveToken(token);
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
