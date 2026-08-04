@@ -1,10 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
-import 'dashboard_screen.dart';
 
-class LoginScreen extends StatelessWidget {
+import '../services/api_service.dart';
+import 'otp_screen.dart';
+
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  String phone = "";
+  bool isLoading = false;
+
+  Future<void> sendOtp() async {
+    if (phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter mobile number"),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    final response = await ApiService.sendOtp(phone);
+
+    setState(() {
+      isLoading = false;
+    });
+
+    if (response["statusCode"] == 200 ||
+        response["statusCode"] == 201) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("OTP Sent Successfully"),
+        ),
+      );
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpScreen(phone: phone),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            response["body"]["message"]?.toString() ??
+                "Failed to send OTP",
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,11 +70,13 @@ class LoginScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-
-              // Orange Header
+              /// Orange Header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(top: 45, bottom: 35),
+                padding: const EdgeInsets.only(
+                  top: 45,
+                  bottom: 35,
+                ),
                 decoration: const BoxDecoration(
                   color: Color(0xffF57C00),
                   borderRadius: BorderRadius.only(
@@ -28,7 +86,6 @@ class LoginScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-
                     const CircleAvatar(
                       radius: 38,
                       backgroundColor: Colors.white,
@@ -38,9 +95,7 @@ class LoginScreen extends StatelessWidget {
                         size: 45,
                       ),
                     ),
-
                     const SizedBox(height: 15),
-
                     Text(
                       "SevaSetu",
                       style: GoogleFonts.poppins(
@@ -49,9 +104,7 @@ class LoginScreen extends StatelessWidget {
                         fontSize: 28,
                       ),
                     ),
-
                     const SizedBox(height: 6),
-
                     Text(
                       "Pandit App",
                       style: GoogleFonts.poppins(
@@ -66,11 +119,12 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 40),
 
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 25),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 25),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       "Namaste 👋",
                       style: GoogleFonts.poppins(
@@ -93,12 +147,17 @@ class LoginScreen extends StatelessWidget {
 
                     IntlPhoneField(
                       decoration: InputDecoration(
-                        labelText: 'Mobile Number',
+                        labelText: "Mobile Number",
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius:
+                              BorderRadius.circular(14),
                         ),
                       ),
-                      initialCountryCode: 'IN',
+                      initialCountryCode: "IN",
+                      onChanged: (value) {
+                        phone = value.completeNumber
+                            .replaceAll("+", "");
+                      },
                     ),
 
                     const SizedBox(height: 25),
@@ -110,25 +169,26 @@ class LoginScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius:
+                                BorderRadius.circular(14),
                           ),
                         ),
-                        onPressed: () {
-                            Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const DashboardScreen(),
-                            ),
-                            );
-                        },
-                        child: Text(
-                          "GET OTP",
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        onPressed:
+                            isLoading ? null : sendOtp,
+                        child: isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : Text(
+                                "GET OTP",
+                                style:
+                                    GoogleFonts.poppins(
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontWeight:
+                                      FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -163,11 +223,11 @@ class LoginScreen extends StatelessWidget {
                         "Terms & Conditions",
                         style: GoogleFonts.poppins(
                           color: Colors.blue,
-                          decoration: TextDecoration.underline,
+                          decoration:
+                              TextDecoration.underline,
                         ),
                       ),
                     ),
-
                   ],
                 ),
               ),
