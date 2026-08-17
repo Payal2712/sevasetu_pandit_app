@@ -1,26 +1,29 @@
 import 'package:flutter/material.dart';
-import '../models/slot_model.dart';
+import 'package:sevasetu_pandit_app/models/slot_model.dart';
 
+import '../data/calendar_data.dart';
 import 'calendar_day.dart';
 
 class CustomCalendar extends StatefulWidget {
-  final Function(DateTime) onDaySelected;
-  final List<SlotModel> monthSlots;
+   final void Function(DateTime, List<SlotModel>) onDaySelected;
 
   const CustomCalendar({
     super.key,
     required this.onDaySelected,
-    required this.monthSlots,
   });
 
   @override
+
   State<CustomCalendar> createState() => _CustomCalendarState();
 }
 
 class _CustomCalendarState extends State<CustomCalendar> {
-  DateTime currentMonth = DateTime(2026, 8);
+  DateTime currentMonth = DateTime(
+  DateTime.now().year,
+  DateTime.now().month,
+);
 
-  int selectedDay = 20;
+  int selectedDay =  DateTime.now().day;
 
   final List<String> weekDays = const [
     "SUN",
@@ -31,8 +34,29 @@ class _CustomCalendarState extends State<CustomCalendar> {
     "FRI",
     "SAT",
   ];
-
+  List<SlotModel> monthSlots = [];
   @override
+  
+  void initState() {
+    super.initState();
+    _loadSlots();
+  }
+  void _loadSlots() async {
+  try {
+    final slots = await getMonthlySlots(currentMonth);
+    if (!mounted) return;
+    setState(() => monthSlots = slots);
+
+    // keep parent in sync with whatever day is currently selected
+    widget.onDaySelected(
+      DateTime(currentMonth.year, currentMonth.month, selectedDay),
+      monthSlots,
+    );
+  } catch (e) {
+    if (!mounted) return;
+    setState(() => monthSlots = []);
+  }
+}
   Widget build(BuildContext context) {
     int daysInMonth =
         DateTime(currentMonth.year, currentMonth.month + 1, 0).day;
@@ -68,7 +92,9 @@ class _CustomCalendarState extends State<CustomCalendar> {
                       currentMonth.year,
                       currentMonth.month - 1,
                     );
+                    
                   });
+                  _loadSlots();
                 },
               ),
 
@@ -88,7 +114,9 @@ class _CustomCalendarState extends State<CustomCalendar> {
                       currentMonth.year,
                       currentMonth.month + 1,
                     );
+                    
                   });
+                  _loadSlots();
                 },
               ),
             ],
@@ -145,10 +173,10 @@ GridView.builder(
     int day = index - firstWeekday + 1;
 
     return CalendarDay(
-  day: day,
-  selected: selectedDay == day,
-  monthSlots: widget.monthSlots,
-  onTap: () {
+      monthSlots: monthSlots,
+      day: day,
+      selected: selectedDay == day,
+      onTap: () {
         setState(() {
           selectedDay = day;
         });
@@ -159,6 +187,7 @@ GridView.builder(
             currentMonth.month,
             day,
           ),
+          monthSlots,
         );
       },
     );

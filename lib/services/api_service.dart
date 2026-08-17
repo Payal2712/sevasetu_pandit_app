@@ -87,7 +87,7 @@ class ApiService {
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> json = jsonDecode(response.body);
-      final List<dynamic> jsonData = json["slots"];
+      final List<dynamic> jsonData = json["data"]["slots"] as List<dynamic>;
       return jsonData
       .map((e) => SlotModel.fromJson(e))
       .toList();
@@ -114,13 +114,14 @@ class ApiService {
       "Content-Type": "application/json",
     },
     body: jsonEncode({
-      "id": slotId,
+      "slotId": slotId,
       "reason": reason,
     }),
   );
   
 
-  if (response.statusCode != 200) {
+  if (response.statusCode != 201) {
+    print("Block failed: ${response.statusCode} - ${response.body}");
     throw Exception("Failed to block slot");
   }
   return jsonDecode(response.body);
@@ -141,12 +142,14 @@ class ApiService {
       "Content-Type": "application/json",
     },
     body: jsonEncode({
-      "id": slotId,
+      "slotId": slotId,
     }),
   );
   
 
-  if (response.statusCode != 200) {
+  if (response.statusCode != 201) {
+    final Map<String, dynamic> json = jsonDecode(response.body);
+    print(json);
     throw Exception("Failed to unblock slot");
   }
   return jsonDecode(response.body);
@@ -161,13 +164,13 @@ class ApiService {
     uri,
     headers: {
       "Authorization": "Bearer $token",
-      "Content-Type": "application/json",
     },
   );
   
 
-  if (response.statusCode != 200) {
-    throw Exception("Failed to create default block");
+  if (response.statusCode != 201) {
+    print("failed: ${response.statusCode} - ${response.body}");
+    throw Exception("Failed to create default");
   }
   return jsonDecode(response.body);
 }

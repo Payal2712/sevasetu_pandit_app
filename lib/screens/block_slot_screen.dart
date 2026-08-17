@@ -1,26 +1,17 @@
 import 'package:flutter/material.dart';
+import '../models/slot_model.dart';
 
-class BlockSlotScreen extends StatefulWidget {
-  const BlockSlotScreen({super.key});
+class BlockSlotScreen extends StatelessWidget {
+  final SlotModel slot;
 
-  @override
-  State<BlockSlotScreen> createState() => _BlockSlotScreenState();
-}
-
-class _BlockSlotScreenState extends State<BlockSlotScreen> {
-  int selectedSlot = -1;
-
-  final List<String> slots = [
-    "08:00 AM\n10:00 AM",
-    "10:00 AM\n12:00 PM",
-    "02:00 PM\n04:00 PM",
-    "04:00 PM\n06:00 PM",
-  ];
+  const BlockSlotScreen({
+    super.key,
+    required this.slot,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * .75,
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
         color: Color(0xff1B1B1B),
@@ -30,6 +21,7 @@ class _BlockSlotScreenState extends State<BlockSlotScreen> {
       ),
       child: SingleChildScrollView(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Center(
               child: Container(
@@ -42,69 +34,24 @@ class _BlockSlotScreenState extends State<BlockSlotScreen> {
               ),
             ),
 
-            const SizedBox(height: 20),
-
-            const Text(
-              "Select Slot to Block",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
             const SizedBox(height: 25),
-
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: slots.length,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
-                childAspectRatio: 2.2,
-              ),
-              itemBuilder: (context, index) {
-                bool isSelected = selectedSlot == index;
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedSlot = index;
-                    });
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    decoration: BoxDecoration(
-                      color:
-                          isSelected ? Colors.orange : Colors.green,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Center(
-                      child: Text(
-                        slots[index],
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 35),
 
             const Text(
               "Block Time Slot",
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              slot.time,
+              style: const TextStyle(
+                color: Colors.orange,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -121,23 +68,17 @@ class _BlockSlotScreenState extends State<BlockSlotScreen> {
 
             const SizedBox(height: 30),
 
-            reasonButton(
-              Colors.blue,
-              Icons.calendar_today,
-              "OFFLINE BOOKING",
-            ),
+            // label shown to user, value sent to backend (must match BlockReason enum)
+            reasonButton(context, Colors.blue, Icons.calendar_today,
+                "OFFLINE BOOKING", "OFFLINE_BOOKING"),
 
-            reasonButton(
-              Colors.orange,
-              Icons.work,
-              "PERSONAL WORK",
-            ),
+            reasonButton(context, Colors.orange, Icons.work,
+                "PERSONAL WORK", "PERSONAL_WORK"),
 
-            reasonButton(
-              Colors.purple,
-              Icons.flight_takeoff,
-              "TRAVEL",
-            ),
+            reasonButton(context, Colors.purple, Icons.flight_takeoff,
+                "TRAVEL", "TRAVEL"),
+
+            const SizedBox(height: 10),
           ],
         ),
       ),
@@ -145,28 +86,15 @@ class _BlockSlotScreenState extends State<BlockSlotScreen> {
   }
 
   Widget reasonButton(
+    BuildContext context,
     Color color,
     IconData icon,
-    String title,
+    String label,
+    String value,
   ) {
     return GestureDetector(
       onTap: () {
-        if (selectedSlot == -1) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Please select a slot first."),
-            ),
-          );
-          return;
-        }
-
-        Navigator.pop(
-          context,
-          {
-            "slot": slots[selectedSlot],
-            "reason": title,
-          },
-        );
+        Navigator.pop(context, value); // pops the enum-shaped value
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
@@ -181,15 +109,12 @@ class _BlockSlotScreenState extends State<BlockSlotScreen> {
             CircleAvatar(
               radius: 24,
               backgroundColor: color,
-              child: Icon(
-                icon,
-                color: Colors.white,
-              ),
+              child: Icon(icon, color: Colors.white),
             ),
             const SizedBox(width: 18),
             Expanded(
               child: Text(
-                title,
+                label,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
